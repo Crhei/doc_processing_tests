@@ -5,10 +5,11 @@ import { test, expect } from '@playwright/test';
 import { HomePage } from '../helpers/e2e/page-objects';
 import { UploadPage } from '../helpers/e2e/page-objects';
 import { StatusPage } from '../helpers/e2e/page-objects';
-import { uploadFileAndWait, completeUploadFlow } from '../helpers/e2e/test-helpers';
+import { uploadFileAndWait, completeUploadFlow } from '../helpers/e2e/e2e-helpers';
 
 /**
  * Test suite for document upload flow
+ * Note: Test are failing on a fresh server start due to the issue described in FINDINGS.md
  */
 test.describe('Document Upload Flow', () => {
   /**

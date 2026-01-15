@@ -1,4 +1,4 @@
-// tests/helpers/e2e/test-helpers.ts
+// tests/helpers/e2e/e2e-helpers.ts
 // Reusable test flow helpers for E2E tests
 
 import { Page, expect } from '@playwright/test';
