@@ -5,7 +5,39 @@ This document contains findings from exploratory testing of the document upload 
 
 ---
 
-## Finding 1: Page Reload During Upload Causes State Loss
+## Finding 1: View Status Returns "Document not found" After First Upload on Fresh Server Start
+
+### What I Tested
+Tested uploading a document immediately after starting the server and checking its status.
+
+### Issue Description
+After starting the server and uploading any document for the first time, the status endpoint always returns "Document not found" error, even though the upload appears to succeed and returns a document ID.
+
+### Severity
+**High** - This is a fundamental functionality issue that prevents users from viewing document status after the first upload on a fresh server start. The upload appears successful, but status checking fails, creating a broken user experience.
+
+### Steps to Reproduce
+1. Start the server: `npm run dev`
+2. Navigate to http://localhost:3000/upload
+3. Select and upload any file (e.g., `sample.pdf` from fixtures directory)
+4. Click "Upload" button
+5. Observe that upload appears successful and returns a document ID
+6. Click "View Status" button or navigate to `/status/{documentId}`
+7. Observe "Document not found" error message
+
+### Expected Behavior
+After successfully uploading a document, the status endpoint should return the document information (id, fileName, fileSize, status, uploadedAt) when queried with the returned document ID.
+
+### Actual Behavior
+- Upload endpoint returns success with a document ID
+- Status endpoint returns 404 error with "Document not found" message
+
+### Suggested Fix
+Ensure document is stored in the in-memory Map before the upload response is sent
+
+---
+
+## Finding 2: Page Reload During Upload Causes State Loss
 
 ### What I Tested
 Tested reloading the page during document upload and on the status view page.
@@ -32,11 +64,11 @@ Application should handle reloads gracefully, either preventing state loss or di
 - Reloading status page after server restart: "Document not found" error displayed
 
 ### Suggested Fix
-- Implement state persistence (e.g., sessionStorage) to restore upload state after reload
+- Implement state persistence to restore upload state after reload
 
 ---
 
-## Finding 2: Upload Button Disabled When Selecting Same File After "Upload Another"
+## Finding 3: Upload Button Disabled When Selecting Same File After "Upload Another"
 
 ### What I Tested
 Tested selecting the same file again after clicking "Upload Another" button.
@@ -68,7 +100,7 @@ Reset the file input element's value after clicking "Upload Another" to allow th
 ---
 
 
-## Finding 3: Flaky Error Display for Consecutive Large File Uploads
+## Finding 4: Flaky Error Display for Consecutive Large File Uploads
 
 ### What I Tested
 Tested uploading files larger than 5MB to verify error handling and error message display.
@@ -98,41 +130,3 @@ The API correctly rejects files larger than 5MB (returns 400 status with error m
 
 ### Suggested Fix
 - Investigate and fix timing issues in error message display
-
-
-## Finding 4: Missing Extracted Information Display
-
-### What I Tested
-Tested the upload flow and status page after document upload to verify that extracted information is displayed as specified in the requirements.
-
-### Issue Description
-According to the README requirements, users should be able to "View extracted information" after uploading documents. However, the status page only displays document metadata (Document ID, File Name, File Size, Status, Uploaded At) and does not show any extracted information.
-
-### Severity
-**Medium/High** - The README explicitly mentions "View extracted information" as a key feature of the application. If this is a core requirement, the absence of this feature impacts the application's ability to meet its stated functionality.
-
-### Steps to Reproduce
-1. Navigate to http://localhost:3000/upload
-2. Select and upload a file (e.g., `sample.png` from fixtures directory)
-3. Click "Upload"
-4. Click "View Status" button or navigate to the status page
-5. Observe the displayed information on the status page
-
-### Expected Behavior
-The status page should display extracted information from the uploaded document, as mentioned in the README requirements (line 12: "View extracted information").
-
-### Actual Behavior
-The status page only displays the following metadata:
-- Document ID: doc_1768368012978_krt420l2h
-- File Name: sample.png
-- File Size: 0.09 MB
-- Status: Completed
-- Uploaded At: 1/13/2026, 9:20:12 PM
-
-No extracted information is displayed. The page shows only basic document metadata.
-
-
-### Suggested Fix
-- Clarify requirements: What type of extracted information should be displayed?
-
----

@@ -60,21 +60,21 @@
 ## What Risks Concern You Most?
 
 **High Risk**
-- **Data integrity**: Some files in batch succeed while others fail silently
-- **User experience**: No clear feedback on which files failed/succeeded
-- **Validation**: Invalid files not properly rejected, causing downstream issues
-- **Performance**: Batch upload times out or freezes UI with large batches
-- **Concurrency**: Multiple admins uploading batches simultaneously causes conflicts/errors
+- Some files in batch succeed while others fail silently
+- No clear feedback on which files failed/succeeded
+- Invalid files not properly rejected, causing downstream issues
+- Batch upload times out or freezes UI with large batches
+- Multiple admins uploading batches simultaneously causes conflicts/errors
 
 **Medium Risk**
-- **Error handling**: Network issues mid-batch cause partial state (some files uploaded, some not)
-- **Status tracking**: Document IDs duplicated or incorrect mapping to files
-- **Storage**: Server/storage limits exceeded with concurrent batch uploads
-- **File limits**: 10 file limit not enforced correctly, allowing more uploads
+- Network issues mid-batch cause partial state (some files uploaded, some not)
+- Document IDs duplicated or incorrect mapping to files
+- Server/storage limits exceeded with concurrent batch uploads
+- 10 file limit not enforced correctly, allowing more uploads
 
 **Low Risk**
-- **UI polish**: Progress indicators not perfectly accurate
-- **Memory**: Minor memory leaks with large batches
+- Progress indicators not perfectly accurate
+- Minor memory leaks with large batches
 
 **Exploratory Testing (Manual)**
 - Initial exploration: Test batch upload UI/UX flow
