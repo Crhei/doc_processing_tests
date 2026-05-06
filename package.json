@@ -20,7 +20,7 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
+    "@playwright/test": "^1.59.1",
     "@types/formidable": "^3.4.5",
     "@types/jest": "^29.5.0",
     "@types/node": "^20.0.0",

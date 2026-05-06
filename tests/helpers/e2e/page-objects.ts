@@ -1,7 +1,7 @@
 // tests/helpers/e2e/page-objects.ts
 // Page Object Models for E2E tests
 
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import path from 'path';
 
 /**
@@ -15,7 +15,7 @@ export class HomePage {
   }
 
   async clickGoToUpload() {
-    await this.page.click('button:has-text("Go to Upload")');
+    await this.page.getByRole('button', { name: 'Go to Upload' }).click();
   }
 }
 
@@ -32,20 +32,21 @@ export class UploadPage {
 
   async uploadFile(filename: string) {
     const filePath = path.join(__dirname, '../../fixtures', filename);
+    // Fallback: file input has no label/placeholder/test id on the page.
     await this.page.setInputFiles('input[type="file"]', filePath);
-    await this.page.click('button:has-text("Upload")');
+    await this.page.getByRole('button', { name: 'Upload' }).click();
   }
 
   async clickViewStatus() {
-    await this.page.click('button:has-text("View Status")');
+    await this.page.getByRole('button', { name: 'View Status' }).click();
   }
 
   async getErrorMessage() {
-    return this.page.locator('[data-testid="error-message"]').textContent();
+    return this.page.getByTestId('error-message').textContent();
   }
 
   async getDocumentId() {
-    return this.page.locator('[data-testid="document-id"]').textContent();
+    return this.page.getByTestId('document-id').textContent();
   }
 
   /**
@@ -53,6 +54,9 @@ export class UploadPage {
    * Returns the cleaned document ID string
    */
   async extractDocumentId(): Promise<string> {
+    await expect(this.page.getByTestId('document-id')).toContainText('doc_', {
+      timeout: 5000,
+    });
     const documentIdText = await this.getDocumentId();
     if (!documentIdText || !documentIdText.includes('doc_')) {
       throw new Error('Document ID not found in upload success message');
@@ -66,25 +70,23 @@ export class UploadPage {
   }
 
   async getStatus() {
-    return this.page.locator('[data-testid="status"]').textContent();
+    return this.page.getByTestId('status').textContent();
   }
 
   async waitForUploadSuccess() {
-    await this.page.locator('[data-testid="upload-success"]').waitFor({
-      state: 'visible',
-      timeout: 5000
+    await expect(this.page.getByTestId('upload-success')).toBeVisible({
+      timeout: 5000,
     });
   }
 
   async waitForUploadError() {
-    await this.page.locator('[data-testid="error-message"]').waitFor({
-      state: 'visible',
-      timeout: 5000
+    await expect(this.page.getByTestId('error-message')).toBeVisible({
+      timeout: 5000,
     });
   }
 
   async isUploadButtonDisabled() {
-    return this.page.locator('button:has-text("Upload")').isDisabled();
+    return this.page.getByRole('button', { name: 'Upload' }).isDisabled();
   }
 }
 
@@ -100,46 +102,33 @@ export class StatusPage {
 
   async getDocumentInfo() {
     return {
-      id: await this.page.locator('[data-testid="doc-id"]').textContent(),
-      fileName: await this.page.locator('[data-testid="file-name"]').textContent(),
-      status: await this.page.locator('[data-testid="status"]').textContent(),
-      fileSize: await this.page.locator('[data-testid="file-size"]').textContent(),
+      id: await this.page.getByTestId('doc-id').textContent(),
+      fileName: await this.page.getByTestId('file-name').textContent(),
+      status: await this.page.getByTestId('status').textContent(),
+      fileSize: await this.page.getByTestId('file-size').textContent(),
     };
   }
 
   /**
-   * Wait for status to match expected value (case-insensitive)
-   * Polls until status matches or timeout is reached
+   * Wait for status text to match expected value (case-insensitive).
+   * Uses Playwright's built-in auto-waiting assertions.
    */
   async waitForStatus(expectedStatus: string, timeout = 30000) {
-    const statusLocator = this.page.locator('[data-testid="status"]');
-    await statusLocator.waitFor({ state: 'visible', timeout });
-    
-    // Poll until status matches (status page auto-refreshes every 2 seconds)
-    const startTime = Date.now();
-    while (Date.now() - startTime < timeout) {
-      const statusText = await statusLocator.textContent();
-      if (statusText?.toLowerCase().includes(expectedStatus.toLowerCase())) {
-        return;
-      }
-      await this.page.waitForTimeout(1000); // Wait 1 second before checking again
-    }
-    
-    // Final check
-    const finalStatus = await statusLocator.textContent();
-    if (!finalStatus?.toLowerCase().includes(expectedStatus.toLowerCase())) {
-      throw new Error(`Expected status "${expectedStatus}" but got "${finalStatus}" after ${timeout}ms`);
-    }
+    const escapedExpectedStatus = expectedStatus.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(this.page.getByTestId('status')).toContainText(
+      new RegExp(escapedExpectedStatus, 'i'),
+      { timeout }
+    );
   }
 
   async hasErrorMessage() {
-    return this.page.locator('[data-testid="error-message"]').isVisible();
+    return this.page.getByTestId('error-message').isVisible();
   }
 
   /**
    * Click "Upload Another Document" button to navigate back to upload page
    */
   async clickUploadAnotherDocument() {
-    await this.page.click('button:has-text("Upload Another Document")');
+    await this.page.getByRole('button', { name: 'Upload Another Document' }).click();
   }
 }
